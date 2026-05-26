@@ -10,16 +10,28 @@ import * as crypto from 'crypto';
 
 @Injectable()
 export class FirebaseAuthGuard implements CanActivate {
+  private readonly pepper: string;
+
   constructor(private readonly config: ConfigService) {
+    const projectId = this.config.get<string>('FIREBASE_PROJECT_ID');
+    const clientEmail = this.config.get<string>('FIREBASE_CLIENT_EMAIL');
+    const privateKey = this.config.get<string>('FIREBASE_PRIVATE_KEY')?.replace(/\\n/g, '\n');
+    const pepper = this.config.get<string>('UID_PEPPER');
+
+    if (!projectId || !clientEmail || !privateKey) {
+      throw new Error(
+        'Missing required Firebase env vars: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY',
+      );
+    }
+    if (!pepper) {
+      throw new Error('Missing required env var: UID_PEPPER');
+    }
+
+    this.pepper = pepper;
+
     if (!admin.apps.length) {
       admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId: this.config.get<string>('FIREBASE_PROJECT_ID'),
-          clientEmail: this.config.get<string>('FIREBASE_CLIENT_EMAIL'),
-          privateKey: this.config
-            .get<string>('FIREBASE_PRIVATE_KEY')
-            ?.replace(/\\n/g, '\n'),
-        }),
+        credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
       });
     }
   }
@@ -33,10 +45,9 @@ export class FirebaseAuthGuard implements CanActivate {
       throw new UnauthorizedException();
     });
 
-    const pepper = this.config.get<string>('UID_PEPPER') ?? '';
-    (req as Record<string, unknown>).hashedUid = crypto
+    req.hashedUid = crypto
       .createHash('sha256')
-      .update(decoded.uid + pepper)
+      .update(decoded.uid + this.pepper)
       .digest('hex');
 
     return true;
