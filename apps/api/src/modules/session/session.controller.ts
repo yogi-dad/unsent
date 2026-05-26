@@ -8,7 +8,7 @@ export class SessionController {
 
   @Post('start')
   @UseGuards(FirebaseAuthGuard)
-  start(@Req() req: { hashedUid: string }) {
+  async start(@Req() req: { hashedUid: string }) {
     return this.sessionService.startSession(req.hashedUid);
   }
 }
