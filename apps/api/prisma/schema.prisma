@@ -9,6 +9,7 @@ datasource db {
 
 model AnonymousUser {
   id        String   @id @default(uuid())
+  hashedUid String   @unique
   createdAt DateTime @default(now())
   entries   Entry[]
 

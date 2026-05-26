@@ -40,5 +40,6 @@ export interface SafetyResource {
 export interface SafetyScanResult {
   flagged: boolean;
   score: number;
+  keywordFlags: string[];
   resource: SafetyResource | null;
 }
