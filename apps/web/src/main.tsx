@@ -3,6 +3,12 @@ import { createRoot } from 'react-dom/client';
 import './styles/globals.css';
 import App from './App';
 
+pendo.initialize({
+  visitor: {
+    id: '',
+  },
+});
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
