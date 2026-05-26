@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AnonymousUser {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  entries   Entry[]
+
+  @@map("anonymous_users")
+}
+
+model Entry {
+  id             String        @id @default(uuid())
+  userId         String
+  user           AnonymousUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wordCount      Int
+  charCount      Int
+  keywordFlags   String[]
+  sentimentScore Float?
+  createdAt      DateTime      @default(now())
+
+  @@index([userId, createdAt])
+  @@map("entries")
+}
+
+model Echo {
+  id        String   @id @default(uuid())
+  content   String   @db.VarChar(140)
+  createdAt DateTime @default(now())
+
+  @@map("echoes")
+}
+
+model Session {
+  id         String   @id
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  entryCount Int      @default(0)
+
+  @@map("sessions")
+}
