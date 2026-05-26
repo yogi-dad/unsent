@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { PrismaModule } from './prisma/prisma.module';
+import { PendoTrackingModule } from './common/pendo-tracking.module';
 import { SessionModule } from './modules/session/session.module';
 import { LetterModule } from './modules/letter/letter.module';
 import { EchoModule } from './modules/echo/echo.module';
@@ -15,6 +16,7 @@ import { AuthModule } from './modules/auth/auth.module';
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot([{ name: 'global', ttl: 60000, limit: 100 }]),
     PrismaModule,
+    PendoTrackingModule,
     SessionModule,
     LetterModule,
     EchoModule,
